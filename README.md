@@ -1,151 +1,83 @@
 # Python-Templater
 
-這是一個 Python 模板 Repo，支援 **Windows 與 Linux** 環境，搭配 [uv](https://github.com/astral-sh/uv)（Windows）或 venv（Linux）管理虛擬環境與套件，並預設整合 Claude Code 開發流程與 GitHub Actions CI。
+給要開新 Python 專案、並使用 Claude Code 協作的人：從這個範本建立 repo，就有虛擬環境腳本、`pytest` 範例、GitHub Actions 與 AI 協作規範。
 
-## 環境需求
+[![PyTest](https://github.com/JW-Albert/Python-Templater/actions/workflows/pytest.yaml/badge.svg)](https://github.com/JW-Albert/Python-Templater/actions/workflows/pytest.yaml)
 
-### Windows
+## 快速開始
 
-| 工具 | 說明 |
-|------|------|
-| [uv](https://docs.astral.sh/uv/getting-started/installation/) | Python 套件與虛擬環境管理器 |
-| Python 3.10.19 | 由 uv 自動下載，不需手動安裝 |
-| Windows 10 / 11 | 主要執行平台 |
-
-安裝 uv（PowerShell）：
-
-```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
+需求：Linux 需要 Python 3.10 以上，含 `venv`；Windows 需要 [uv](https://docs.astral.sh/uv/getting-started/installation/)。
 
 ### Linux
 
-| 工具 | 說明 |
-|------|------|
-| Python 3.10+ | 需預先安裝（`python3`） |
-| pip | 隨 Python 一同安裝 |
-
-安裝 Python（Ubuntu / Debian）：
-
 ```bash
-sudo apt update && sudo apt install -y python3 python3-pip python3-venv
+git clone https://github.com/JW-Albert/Python-Templater.git
+cd Python-Templater
+bash python/Linux_venv.sh
+bash PyTest/Linux.sh
 ```
 
-## 快速開始
+最後一行應顯示 `9 passed`。
+
+若偏好 uv，把第三行換成 `bash python/Linux_uv.sh`。它會使用 Python 3.10，沒有時由 uv 下載。
 
 ### Windows
 
 ```bat
 python\Windows.bat
-```
-
-### Linux
-
-```bash
-chmod +x python/Linux.sh
-./python/Linux.sh
-```
-
-執行後會自動完成以下步驟：
-
-1. 建立 `venv/` 虛擬環境
-2. 升級 pip
-3. 安裝 `requirements.txt` 中的所有套件
-
-> Windows 版本會先刪除舊的 `venv/` 再重建；Linux 版本直接建立（已存在時會更新）。
-
-## 目錄結構
-
-```
-Python-Templater/
-├── .github/
-│   └── workflows/
-│       └── pytest.yaml      # GitHub Actions CI（push / PR 自動跑測試）
-├── src/
-│   └── main.py              # 程式進入點
-├── tests/
-│   └── test_main.py         # PyTest 測試範本
-├── python/
-│   ├── Windows.bat          # 建立虛擬環境並安裝套件（Windows）
-│   └── Linux.sh             # 建立虛擬環境並安裝套件（Linux / CI）
-├── PyTest/
-│   ├── Windows.bat          # 執行 PyTest（Windows）
-│   └── Linux.sh             # 執行 PyTest（Linux / CI）
-├── requirements.txt         # 套件清單
-├── CLAUDE.md                # Claude Code 專案設定
-├── .gitignore
-└── README.md
-```
-
-## 執行測試
-
-### Windows
-
-```bat
 PyTest\Windows.bat
 ```
 
-### Linux
+`Windows.bat` 每次都會刪除並重建 `venv\`。
 
-```bash
-chmod +x PyTest/Linux.sh
-./PyTest/Linux.sh
-```
-
-執行後會自動：
-
-1. 產生 `pytest.ini`（設定 `pythonpath = src`、`addopts = -v --tb=short`）
-2. 以 venv 內的 Python 執行 `pytest tests`
-3. 清理 `pytest.ini`（無論成功或失敗皆清理）
-
-## 執行程式
-
-### Windows
-
-```bat
-venv\Scripts\activate
-python src\main.py
-```
-
-或不啟動直接用 uv 執行：
-
-```bat
-uv run --python venv\Scripts\python.exe src\main.py
-```
-
-### Linux
+### 執行範例程式
 
 ```bash
 source venv/bin/activate
 python src/main.py
 ```
 
-## 新增套件
+會印出 `Hello, World!`。
 
-在 `requirements.txt` 加入套件名稱後，重新執行對應的 setup 腳本，或手動安裝：
+## 建立專案後要改什麼
 
-**Windows：**
+在 GitHub 頁面按 **Use this template** 建立新 repo，然後修改：
 
-```bat
-uv pip install --python venv\Scripts\python.exe <package-name>
-```
+| 檔案 | 要改的內容 |
+|---|---|
+| `pyproject.toml` | `name`、`version`、`requires-python` 與相依套件 |
+| `LICENSE` | 著作權人與年份 |
+| `README.md` | 全部內容 |
+| `src/main.py`、`tests/test_main.py` | 換成自己的程式與測試 |
+| `docs/rule/README.md` | 填入專案說明，供 Claude Code 讀取 |
+| `docs/rule/` 其他檔案、`CLAUDE.md` | 確認規則符合你的團隊 |
+| `python/`、`PyTest/` | 刪除不使用的平台腳本 |
 
-**Linux：**
+## 關鍵設計決策
 
-```bash
-venv/bin/pip install <package-name>
-```
+- **設定集中在 `pyproject.toml`。** 相依套件與 `pytest` 設定都在同一個檔案，不需要 `requirements.txt` 或 `pytest.ini`。代價是要以可編輯模式安裝專案本身。
+- **Linux 同時提供 venv 與 uv。** 沒有安裝 uv 也能使用，CI 就是走 venv。代價是兩支腳本要同步維護。
+- **Windows 每次重建環境。** 避免殘留舊套件。代價是每次都要重新安裝。
 
-## GitHub Actions CI
+## 驗證狀態
 
-每次 push 到 `main` 或開啟 / 更新 Pull Request 時，CI 會自動：
+| 路徑 | 狀態 |
+|---|---|
+| `Linux_venv.sh` 與測試 | 由 CI 在 `ubuntu-latest`、Python 3.10 執行 |
+| `Linux_uv.sh` 與測試 | 2026-12-30 於 macOS、Python 3.10.19 手動執行通過；Linux 尚未驗證 |
+| Windows 腳本 | 尚未驗證 |
 
-1. 建立 Python 3.10 虛擬環境並安裝套件（`python/Linux.sh`）
-2. 執行 `pytest tests`（`PyTest/Linux.sh`）
+## 限制
 
-設定檔位於 [.github/workflows/pytest.yaml](.github/workflows/pytest.yaml)。
+- `docs/rule/` 的部分規範以 GitLab 流程撰寫，但 CI 使用 GitHub Actions。
+- `docs/LOCAL/` 是規範中放個人筆記的位置，但 `.gitignore` 沒有排除它，提交前請自行確認。
+- 安裝時會把 `src`、`python`、`PyTest` 與 `docs` 都視為頂層套件。要發佈套件前，請先調整 `pyproject.toml` 的 `packages.find`。
 
-## 相關工具
+## 文件
 
-- [uv 文件](https://docs.astral.sh/uv/)
-- [Claude Code](https://claude.ai/code)
+- [開發環境與新增套件](docs/development.md)
+- [專案說明範本與規範](docs/rule/README.md)
+
+## 授權
+
+[MIT](LICENSE)
